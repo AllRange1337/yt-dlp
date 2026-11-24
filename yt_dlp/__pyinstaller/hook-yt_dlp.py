@@ -1,3 +1,4 @@
+import pathlib
 import sys
 
 from PyInstaller.utils.hooks import collect_submodules, collect_data_files
@@ -22,7 +23,7 @@ def get_hidden_imports():
     yield from ('yt_dlp.utils._legacy', 'yt_dlp.utils._deprecated')
     yield pycryptodome_module()
     # Only `websockets` is required, others are collected just in case
-    for module in ('websockets', 'requests', 'urllib3'):
+    for module in ('websockets', 'requests', 'urllib3', 'curl_cffi'):
         yield from collect_submodules(module)
     # These are auto-detected, but explicitly add them just in case
     yield from ('mutagen', 'brotli', 'certifi', 'secretstorage', 'curl_cffi')
@@ -35,3 +36,15 @@ excludedimports = ['youtube_dl', 'youtube_dlc', 'test', 'ytdlp_plugins', 'devscr
 
 datas = collect_data_files('curl_cffi', includes=['cacert.pem'])
 datas += collect_data_files('yt_dlp_ejs', includes=['**/*.js'])
+
+binaries = []
+try:
+    import curl_cffi
+    pkg_dir = pathlib.Path(curl_cffi.__file__).parent.parent
+    libs_dir = pkg_dir / 'curl_cffi.libs'
+    if libs_dir.is_dir():
+        for dll in libs_dir.glob('*.dll'):
+            binaries.append((str(dll), 'curl_cffi.libs'))
+            binaries.append((str(dll), '.'))
+except ImportError:
+    pass
