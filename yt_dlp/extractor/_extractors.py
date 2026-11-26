@@ -1640,7 +1640,10 @@ from .rtvslo import (
     RTVSLOShowIE,
 )
 from .rudovideo import RudoVideoIE
-from .rule34video import Rule34VideoIE
+from .rule34video import (
+    Rule34GenIE,
+    Rule34VideoIE,
+)
 from .rumble import (
     RumbleChannelIE,
     RumbleEmbedIE,
